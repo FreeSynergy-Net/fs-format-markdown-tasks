@@ -1,0 +1,24 @@
+[package]
+name = "fs-format-markdown-tasks"
+description = "The format package for a Markdown task list (GFM `- [ ]` / `- [x] date`, nested): reads it into the tasks to make with a source map, writes it back byte for byte when nothing changed"
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+
+[dependencies]
+# The `Format` trait, `Reading`, `Made`, `Node`, `ReadLimits` (the released object layer).
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
+# The declaration of a package (`FormatSpec`).
+fs-kernel-formats = { version = "0.8.0", registry = "freesynergy" }
+# Foreign code, used as it is (never forked): the Markdown parser that fs-document already uses; here only for the source positions.
+pulldown-cmark = { version = "0.13", default-features = false }
+
+[dev-dependencies]
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy", features = ["conformance"] }
