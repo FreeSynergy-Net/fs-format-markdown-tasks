@@ -31,6 +31,9 @@ pub enum EditRefused {
     Twice(usize),
     /// The date is not exactly `YYYY-MM-DD`; a line break or any other text would put more into the person's file.
     BadDate(usize),
+    /// The item has no title: a box with nothing after it is not reliably a task item (a Markdown parser may read it as text), so an
+    /// edit of it could change what the file means.
+    EmptyTitle(usize),
 }
 
 /// Whether `date` is exactly `YYYY-MM-DD` (ten bytes, nothing after it).
@@ -54,6 +57,9 @@ impl TaskFile {
             let item = self.items().get(at).ok_or(EditRefused::NoItem(at))?;
             if seen.contains(&at) {
                 return Err(EditRefused::Twice(at));
+            }
+            if item.title.is_empty() {
+                return Err(EditRefused::EmptyTitle(at));
             }
             if date.is_some_and(|d| !whole_date(d)) {
                 return Err(EditRefused::BadDate(at));

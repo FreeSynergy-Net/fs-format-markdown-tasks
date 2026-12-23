@@ -168,3 +168,16 @@ fn bytes_that_are_no_text_and_items_nested_too_deep_are_refused() {
     }
     assert_eq!(TaskFile::parse(deep.as_bytes()), Err(Unreadable::TooDeep));
 }
+
+#[test]
+fn an_item_without_a_title_cannot_be_edited_because_the_edit_could_change_what_the_file_means() {
+    // `1. [ ]` followed by an indented `- [x]`: ticking the empty first item makes the nested box a task (found by tests/robust.rs)
+    let file = TaskFile::parse(b"1. [ ]\n\n    - [x]\n").unwrap();
+    assert_eq!(
+        file.rewritten(&[Edit::Tick {
+            item: 0,
+            date: None
+        }]),
+        Err(EditRefused::EmptyTitle(0))
+    );
+}
